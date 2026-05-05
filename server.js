@@ -14,7 +14,7 @@ app.use(express.json());
 app.use(express.static('public'));
 app.use('/processed', express.static('processed'));
 
-// Configuración de Multer para subidas temporales
+// Configuración de Multer
 const storage = multer.diskStorage({
   destination: (req, file, cb) => {
     cb(null, 'uploads/');
@@ -27,32 +27,64 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 /**
- * Lógica core de procesamiento adaptada para la WebUI (Jimp v1+)
+ * Lógica core de procesamiento (Sincronizada con CLI)
  */
-async function procesarImagenWeb(inputPath, outputPath, desenfoque, calidad = 80) {
+async function procesarImagenWeb(inputPath, outputPath, options = {}) {
+  const { 
+    desenfoque = 40, 
+    calidad = 80, 
+    whiteBg = false, 
+    size, 
+    width, 
+    height, 
+    convertOnly = false 
+  } = options;
+  
   try {
     const imagenOriginal = await Jimp.read(inputPath);
     
-    const ancho = imagenOriginal.bitmap.width;
-    const alto = imagenOriginal.bitmap.height;
-    const lado = Math.max(ancho, alto);
-
-    // En Jimp v1, clone() sigue existiendo
-    const fondo = imagenOriginal.clone();
-    
-    // Blur y resize (Jimp v1 usa objetos para dimensiones)
-    if (desenfoque > 0) {
-      fondo.blur(desenfoque);
+    // Si es solo convertir, no redimensionamos ni ponemos fondo
+    if (convertOnly) {
+      // Creamos un fondo blanco por si hay transparencias (como en convertirPngAJpg original)
+      const fondoConvert = new Jimp({ 
+        width: imagenOriginal.bitmap.width, 
+        height: imagenOriginal.bitmap.height, 
+        color: 0xFFFFFFFF 
+      });
+      fondoConvert.composite(imagenOriginal, 0, 0);
+      // Nota: la calidad se maneja al escribir o mediante buffers en Jimp v1. 
+      // Aquí usamos el método directo.
+      await fondoConvert.write(outputPath);
+      return;
     }
-    fondo.resize({ w: lado, h: lado });
 
-    // Contain: redimensiona la imagen para que quepa en el cuadrado manteniendo aspect ratio
-    imagenOriginal.contain({ w: lado, h: lado });
+    // Lógica de dimensiones (Sincronizada con app.js)
+    const finalWidth = parseInt(width) || parseInt(size) || imagenOriginal.bitmap.width;
+    const finalHeight = parseInt(height) || parseInt(size) || imagenOriginal.bitmap.height;
 
-    // Composite
-    fondo.composite(imagenOriginal, 0, 0);
-    
-    // Escribir el archivo
+    let fondo;
+
+    if (whiteBg) {
+      // Fondo blanco cuadrado basado en el lado más largo (como normalizaFotoCuadradaFondoBlanco)
+      const ladoMasLargo = Math.max(imagenOriginal.bitmap.width, imagenOriginal.bitmap.height);
+      fondo = new Jimp({ width: ladoMasLargo, height: ladoMasLargo, color: 0xFFFFFFFF });
+      
+      // Centrar la original
+      imagenOriginal.contain({ w: ladoMasLargo, h: ladoMasLargo });
+      fondo.composite(imagenOriginal, 0, 0);
+    } else {
+      // Fondo desenfocado con dimensiones específicas
+      fondo = imagenOriginal.clone();
+      if (desenfoque > 0) {
+        fondo.blur(desenfoque);
+      }
+      fondo.resize({ w: finalWidth, h: finalHeight });
+
+      // Superponer original centrada
+      imagenOriginal.contain({ w: finalWidth, h: finalHeight });
+      fondo.composite(imagenOriginal, 0, 0);
+    }
+
     await fondo.write(outputPath);
   } catch (err) {
     throw err;
@@ -66,24 +98,31 @@ app.post('/upload', upload.single('image'), async (req, res) => {
       return res.status(400).json({ error: 'No se subió ninguna imagen.' });
     }
 
-    const desenfoque = parseInt(req.body.blur) || 40;
     const inputPath = req.file.path;
     const outputFilename = `norm_${req.file.filename.split('.')[0]}.jpg`;
     const outputPath = path.join('processed', outputFilename);
 
-    await procesarImagenWeb(inputPath, outputPath, desenfoque);
+    await procesarImagenWeb(inputPath, outputPath, {
+      desenfoque: parseInt(req.body.blur),
+      calidad: parseInt(req.body.quality),
+      size: req.body.size,
+      width: req.body.width,
+      height: req.body.height,
+      whiteBg: req.body.whiteBg === 'true',
+      convertOnly: req.body.convertOnly === 'true'
+    });
 
-    // Eliminar archivo original después de procesar
     fs.unlinkSync(inputPath);
-
     res.json({ 
       success: true, 
-      imageUrl: `/processed/${outputFilename}` 
+      imageUrl: `/processed/${outputFilename}`,
+      originalName: req.file.originalname
     });
+
 
   } catch (error) {
     console.error('❌ Error:', error);
-    res.status(500).json({ error: 'Error al procesar la imagen.' });
+    res.status(500).json({ error: 'Error al procesar la imagen: ' + error.message });
   }
 });
 

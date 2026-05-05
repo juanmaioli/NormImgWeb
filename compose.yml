@@ -1,0 +1,13 @@
+services:
+  normimg-web:
+    build: .
+    container_name: normimg-web
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./uploads:/app/uploads
+      - ./processed:/app/processed
+    restart: unless-stopped
+    environment:
+      - NODE_ENV=production
+      - PORT=3000

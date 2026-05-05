@@ -1,95 +1,181 @@
 <!DOCTYPE html>
 <html lang="es-AR" data-bs-theme="auto">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NormIMG - Normalizá tus Imágenes</title>
-    <!-- Bootstrap 5.3 -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Favicon Emoji -->
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🖼️</text></svg>">
-    <style>
-        .drop-zone {
-            border: 2px dashed #ccc;
-            border-radius: 15px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-        .drop-zone:hover, .drop-zone.active {
-            border-color: #0d6efd;
-            background-color: rgba(13, 110, 253, 0.05);
-        }
-        .preview-img {
-            max-height: 400px;
-            object-fit: contain;
-        }
-        .card { border-radius: 15px; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NormIMG WebUI</title>
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Favicon Emoji -->
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🤖</text></svg>">
+  <style>
+    .drop-zone {
+      border: 2px dashed #ccc;
+      border-radius: 15px;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .drop-zone:hover,
+    .drop-zone.active {
+      border-color: #0d6efd;
+      background-color: rgba(13, 110, 253, 0.05);
+    }
+
+    .preview-img {
+      max-height: 400px;
+      object-fit: contain;
+    }
+
+    .card {
+      border-radius: 15px;
+    }
+
+    .hero-section {
+      background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+      padding: 60px 0;
+      border-bottom: 1px solid #34495e;
+    }
+  </style>
 </head>
+
 <body class="bg-body-tertiary">
-
-    <nav class="navbar navbar-expand-lg bg-body shadow-sm mb-4">
-        <div class="container">
-            <span class="navbar-brand mb-0 h1">🤖 NormIMG Web</span>
+  <!-- Header Hero -->
+  <div class="hero-section text-center text-white shadow">
+    <div class="container position-relative">
+      <div class="position-absolute top-0 end-0">
+        <div class="form-check form-switch fs-4" title="Cambiar tema">
+          <input class="form-check-input" type="checkbox" role="switch" id="themeSwitch" style="cursor: pointer;">
+          <label class="form-check-label" for="themeSwitch">
+            <span id="themeEmoji">🌙</span>
+          </label>
         </div>
-    </nav>
+      </div>
+      <h1 class="display-3 fw-bold mb-3">🤖 NormIMG WebUI 🧉</h1>
+    </div>
+  </div>
 
-    <main class="container">
-        <div class="row justify-content-center">
-            <div class="col-md-8">
-                
-                <!-- Sección de Carga -->
-                <section class="card border-0 shadow-sm mb-4" aria-labelledby="upload-title">
-                    <div class="card-body p-4">
-                        <h2 id="upload-title" class="h4 mb-3">🖼️ Cargá tu imagen</h2>
-                        
-                        <div id="dropZone" class="drop-zone p-5 text-center mb-3" role="button" tabindex="0" aria-label="Zona de arrastre para imágenes">
-                            <p class="mb-2">Arrastrá y soltá tu foto acá o hacé clic para elegir una</p>
-                            <input type="file" id="fileInput" class="d-none" accept="image/*">
-                        </div>
+  <main class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <!-- Sección de Carga -->
+        <section class="card border-0 shadow-sm mb-4" aria-labelledby="upload-title">
+          <div class="card-body p-4">
+            <h2 id="upload-title" class="h4 mb-3">🖼️ Cargá tu imagen</h2>
 
-                        <div class="row g-3 align-items-center">
-                            <div class="col-md-8">
-                                <label for="blurRange" class="form-label">✨ Nivel de desenfoque: <span id="blurValue">40</span></label>
-                                <input type="range" class="form-range" id="blurRange" min="0" max="100" value="40">
-                            </div>
-                            <div class="col-md-4 d-grid">
-                                <button id="processBtn" class="btn btn-primary shadow-sm" disabled>Normalizar Imagen</button>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Sección de Resultado -->
-                <section id="resultSection" class="card border-0 shadow-sm d-none" aria-labelledby="result-title">
-                    <div class="card-body p-4 text-center">
-                        <h2 id="result-title" class="h4 mb-3">✅ ¡Listo!</h2>
-                        <div class="mb-4 bg-dark rounded p-2 d-inline-block shadow">
-                            <img id="resultPreview" src="" alt="Previsualización de imagen normalizada" class="img-fluid rounded preview-img">
-                        </div>
-                        <div class="d-grid gap-2 d-md-flex justify-content-md-center">
-                            <a id="downloadBtn" href="#" download="imagen_normalizada.jpg" class="btn btn-success px-4 shadow-sm">⬇️ Descargar</a>
-                            <button id="resetBtn" class="btn btn-outline-secondary px-4">🔄 Nueva imagen</button>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Cargando... -->
-                <div id="loader" class="text-center d-none my-4">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Procesando...</span>
-                    </div>
-                    <p class="mt-2">Procesando tu imagen, aguantá un toque...</p>
-                </div>
-
+            <div id="dropZone" class="drop-zone p-5 text-center mb-3" role="button" tabindex="0"
+              aria-label="Zona de arrastre para imágenes">
+              <p class="mb-2">Arrastrá y soltá tu foto acá o hacé clic para elegir una</p>
+              <input type="file" id="fileInput" class="d-none" accept="image/*">
             </div>
+
+            <!-- Info de la imagen seleccionada -->
+            <div id="imageInfo" class="alert alert-info border-0 shadow-sm d-none mb-3">
+              <div class="d-flex align-items-center">
+                <span class="fs-4 me-3">ℹ️</span>
+                <div>
+                  <p class="mb-0 fw-bold" id="infoFilename"></p>
+                  <small id="infoDetails" class="text-muted"></small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Preview -->
+            <div id="livePreviewContainer" class="d-none mb-4 text-center">
+              <h3 class="h6 mb-3 text-muted">✨ Vista previa en tiempo real</h3>
+              <div id="livePreviewFrame" class="position-relative overflow-hidden mx-auto shadow-sm rounded"
+                style="width: 300px; height: 300px; background: #000;">
+                <img id="livePreviewBg" src="" alt="" class="position-absolute top-0 start-0 w-100 h-100"
+                  style="object-fit: cover; opacity: 0.8;">
+                <img id="livePreviewFg" src="" alt="" class="position-absolute top-0 start-0 w-100 h-100"
+                  style="object-fit: contain; z-index: 1;">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-md-4">
+                <label for="sizeInput" class="form-label">📏 Tamaño (Size):</label>
+                <input type="number" class="form-control shadow-sm" id="sizeInput" placeholder="Cuadrado">
+              </div>
+              <div class="col-md-4">
+                <label for="widthInput" class="form-label">↔️ Ancho (Width):</label>
+                <input type="number" class="form-control shadow-sm" id="widthInput" placeholder="Opcional">
+              </div>
+              <div class="col-md-4">
+                <label for="heightInput" class="form-label">↕️ Alto (Height):</label>
+                <input type="number" class="form-control shadow-sm" id="heightInput" placeholder="Opcional">
+              </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+              <div id="blurContainer" class="col-md-6">
+                <label for="blurRange" class="form-label">✨ Desenfoque: <span id="blurValue">40</span></label>
+                <input type="range" class="form-range" id="blurRange" min="0" max="100" value="40">
+              </div>
+              <div class="col-md-6">
+                <label for="qualityRange" class="form-label">📉 Calidad (Compression): <span
+                    id="qualityValue">80</span>%</label>
+                <input type="range" class="form-range" id="qualityRange" min="1" max="100" value="80">
+              </div>
+            </div>
+
+            <div class="row g-3 align-items-center">
+              <div class="col-md-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="whiteBgSwitch">
+                  <label class="form-check-label" for="whiteBgSwitch">⚪ Fondo Blanco</label>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="form-check form-switch">
+                  <input class="form-check-input" type="checkbox" role="switch" id="convertOnlySwitch">
+                  <label class="form-check-label" for="convertOnlySwitch">🔄 Solo Convertir</label>
+                </div>
+              </div>
+              <div class="col-md-4 d-grid">
+                <button id="processBtn" class="btn btn-primary shadow-sm" disabled>Procesar Imagen</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección de Resultado -->
+        <section id="resultSection" class="card border-0 shadow-sm d-none" aria-labelledby="result-title">
+          <div class="card-body p-4 text-center">
+            <h2 id="result-title" class="h4 mb-3">✅ ¡Listo!</h2>
+            <div class="mb-4 bg-dark rounded p-2 d-inline-block shadow">
+              <img id="resultPreview" src="" alt="Previsualización de imagen normalizada"
+                class="img-fluid rounded preview-img">
+            </div>
+            <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+              <a id="downloadBtn" href="#" download="imagen_normalizada.jpg" class="btn btn-success px-4 shadow-sm">⬇️
+                Descargar</a>
+              <button id="resetBtn" class="btn btn-outline-secondary px-4">🔄 Nueva imagen</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Cargando... -->
+        <div id="loader" class="text-center d-none my-4">
+          <div class="spinner-border text-primary" role="status">
+            <span class="visually-hidden">Procesando...</span>
+          </div>
+          <p class="mt-2">Procesando tu imagen, aguantá un toque...</p>
         </div>
-    </main>
 
-    <footer class="container text-center text-muted mt-5 mb-4">
-        <small>NormIMG Web - Hecho con ❤️ para Juan</small>
-    </footer>
+      </div>
+    </div>
+  </main>
 
-    <script src="js/main.js"></script>
+  <footer class="container text-center text-muted mt-5 mb-4">
+    <h6 class="text-muted mb-0">Desarrollado con ❤️ por <strong>Juan Gabriel Maioli</strong> &bull; 2026</h6>
+
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/main.js"></script>
 </body>
+
 </html>
