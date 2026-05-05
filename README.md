@@ -1,38 +1,44 @@
-# 🖼️ NormIMG Web
+# 🖼️ NormIMG WebUI
 
-¡Bienvenido a la versión Web de **NormIMG**! 🤖 Esta herramienta te permite normalizar tus imágenes a formato cuadrado con un elegante fondo desenfocado, directamente desde tu navegador.
+¡Bienvenido a la interfaz web de **NormIMG**! 🤖 Una herramienta potente y sencilla para normalizar tus imágenes a formato cuadrado con un elegante fondo desenfocado, ideal para redes sociales y catálogos.
 
-## 🚀 Características
--   ✨ **Fondo Desenfocado:** Crea un efecto profesional rellenando los bordes con la propia imagen.
--   🖱️ **Arrastrar y Soltar:** Subí tus fotos de la forma más cómoda.
--   👁️ **Previsualización Real:** Mirá cómo queda antes de descargarla.
--   🎚️ **Control de Desenfoque:** Ajustá el nivel de efecto dinámicamente.
--   🌗 **Modo Oscuro:** Interfaz moderna que se adapta a tu sistema.
--   ♿ **Accesibilidad:** Diseñado con estándares A11y y Bootstrap 5.3.
+## 🚀 Características Principales
 
-## 🛠️ Instalación y Uso
+1.  ✨ **Efecto de Fondo:** Rellena los espacios vacíos con un desenfoque artístico de la misma imagen.
+2.  🖱️ **Experiencia Fluida:** Soporte completo para **Drag & Drop** (arrastrar y soltar).
+3.  👁️ **Previsualización en Tiempo Real:** Mirá el resultado exacto antes de descargarlo.
+4.  🎚️ **Control Total:** Ajustá el nivel de desenfoque a tu gusto mediante un slider interactivo.
+5.  🌗 **Diseño Moderno:** Interfaz basada en **UpdateUI** con modo oscuro automático.
+6.  ♿ **Accesibilidad:** Cumple con estándares A11y para una experiencia inclusiva.
 
-Si querés correrlo localmente:
+## 🛠️ Instalación y Puesta en Marcha
 
-1.  Entrá a la carpeta de la WebUI:
-    ```bash
-    cd web-ui
-    ```
-2.  Instalá las dependencias:
-    ```bash
-    pnpm install
-    ```
-3.  Iniciá el servidor:
-    ```bash
-    node server.js
-    ```
-4.  Abrí tu navegador en: [http://localhost:3000](http://localhost:3000)
+Si querés correr este proyecto en tu máquina, seguí estos pasos:
 
-## 🇦🇷 Tecnologías Usadas
--   **Node.js & Express:** Backend ágil.
--   **Jimp:** Procesamiento potente de imágenes.
--   **Bootstrap 5.3:** Interfaz moderna y responsive.
--   **Multer:** Gestión eficiente de archivos.
+### 1. ⚙️ Preparación
+Entrá a la carpeta del proyecto e instalá las dependencias necesarias:
+```bash
+cd web-ui
+pnpm install
+```
+
+### 2. 🚀 Ejecución
+Iniciá el servidor de desarrollo:
+```bash
+node server.js
+```
+Luego, abrí tu navegador favorito en: `http://localhost:3000`
+
+## 🇦🇷 Stack Tecnológico
+-   **Backend:** Node.js con Express 5.
+-   **Procesamiento:** Jimp v1.6 (Manipulación de imágenes en memoria).
+-   **Frontend:** HTML5 semántico, CSS (Bootstrap 5.3) y Vanilla JavaScript.
+-   **Gestión de Archivos:** Multer para subidas temporales seguras.
+
+## 📝 Notas de Versión (v1.1.0)
+-   Implementación inicial de la interfaz web.
+-   Corrección de compatibilidad con la API de Jimp v1+.
+-   Sistema de limpieza automática de archivos originales tras el procesamiento.
 
 ---
-Hecho con ❤️ por **Juan Gabriel Maioli**
+Desarrollado con ❤️ por **Juan Gabriel Maioli** (es_AR)

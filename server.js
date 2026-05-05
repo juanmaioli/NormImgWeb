@@ -3,7 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
-const Jimp = require('jimp');
+const { Jimp } = require('jimp');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -27,27 +27,36 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 /**
- * Lógica core de procesamiento adaptada para la WebUI
+ * Lógica core de procesamiento adaptada para la WebUI (Jimp v1+)
  */
 async function procesarImagenWeb(inputPath, outputPath, desenfoque, calidad = 80) {
-  const jimpInstance = Jimp.default || Jimp;
-  const imagenOriginal = await jimpInstance.read(inputPath);
-  
-  const ancho = imagenOriginal.getWidth();
-  const alto = imagenOriginal.getHeight();
-  const lado = Math.max(ancho, alto);
+  try {
+    const imagenOriginal = await Jimp.read(inputPath);
+    
+    const ancho = imagenOriginal.bitmap.width;
+    const alto = imagenOriginal.bitmap.height;
+    const lado = Math.max(ancho, alto);
 
-  const fondo = imagenOriginal.clone();
-  fondo.blur(desenfoque);
-  fondo.resize(lado, lado);
+    // En Jimp v1, clone() sigue existiendo
+    const fondo = imagenOriginal.clone();
+    
+    // Blur y resize (Jimp v1 usa objetos para dimensiones)
+    if (desenfoque > 0) {
+      fondo.blur(desenfoque);
+    }
+    fondo.resize({ w: lado, h: lado });
 
-  imagenOriginal.scaleToFit(lado, lado);
-  const x = (lado - imagenOriginal.getWidth()) / 2;
-  const y = (lado - imagenOriginal.getHeight()) / 2;
+    // Contain: redimensiona la imagen para que quepa en el cuadrado manteniendo aspect ratio
+    imagenOriginal.contain({ w: lado, h: lado });
 
-  fondo.composite(imagenOriginal, x, y);
-  fondo.quality(calidad);
-  await fondo.writeAsync(outputPath);
+    // Composite
+    fondo.composite(imagenOriginal, 0, 0);
+    
+    // Escribir el archivo
+    await fondo.write(outputPath);
+  } catch (err) {
+    throw err;
+  }
 }
 
 // Endpoint de procesamiento
