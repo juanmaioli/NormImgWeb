@@ -21,7 +21,7 @@ RUN mkdir -p uploads processed && \
 USER node
 
 # Exponer el puerto del servidor
-EXPOSE 3000
+EXPOSE 8061
 
 # Comando para iniciar la aplicación
 CMD ["node", "server.js"]

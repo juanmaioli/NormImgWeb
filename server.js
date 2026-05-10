@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const cors = require('cors');
+const https = require('https');
 const { Jimp } = require('jimp');
 
 const app = express();
@@ -126,6 +127,21 @@ app.post('/upload', upload.single('image'), async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Servidor de NormIMG corriendo en http://localhost:${PORT}`);
-});
+// Configuración SSL
+const sslPath = '/app/ssl';
+const certPath = path.join(sslPath, 'apache.crt');
+const keyPath = path.join(sslPath, 'apache.key');
+
+if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
+  const options = {
+    cert: fs.readFileSync(certPath),
+    key: fs.readFileSync(keyPath)
+  };
+  https.createServer(options, app).listen(PORT, () => {
+    console.log(`🚀 Servidor Seguro de NormIMG corriendo en https://localhost:${PORT}`);
+  });
+} else {
+  app.listen(PORT, () => {
+    console.log(`🚀 Servidor de NormIMG corriendo en http://localhost:${PORT}`);
+  });
+}
