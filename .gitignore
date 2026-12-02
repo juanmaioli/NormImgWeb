@@ -3,3 +3,4 @@ processed/
 node_modules/
 .env
 GEMINI.md
+ssl/apache.key
