@@ -7,3 +7,5 @@ processed/*
 Dockerfile
 compose.yml
 plan-webui.md
+ssl/apache.key
+GEMINI.md
