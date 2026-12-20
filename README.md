@@ -1,4 +1,4 @@
-# 🖼️ NormIMG WebUI (v1.4.0)
+# 🖼️ NormIMG WebUI (v1.4.1)
 
 ¡Bienvenido a la interfaz web definitiva de **NormIMG**! 🤖 Una herramienta potente, moderna y ahora **containerizada** con soporte **SSL nativo**. Normalizá tus imágenes a formato cuadrado con un elegante fondo desenfocado o blanco sólido de forma segura.
 
@@ -41,8 +41,9 @@ La app estará disponible en: `https://drawers.docker:8061` (asegurá el mapeo e
 -   **Frontend:** HTML5, Bootstrap 5.3, Vanilla JavaScript.
 -   **DevOps:** Docker (`oven/bun:1-alpine`) & Docker Compose.
 
-## 📝 Notas de Versión (v1.4.0)
--   ⚡ **Migración a Bun:** Runtime y contenedor actualizados a `oven/bun:1-alpine` (imagen más liviana y arranque más rápido).
+## 📝 Notas de Versión (v1.4.1)
+-   🐳 **Optimización Docker:** Se evita la duplicación de capas (`USER bun` + `--chown`), reduciendo el peso final de la imagen.
+-   ⚡ **Migración a Bun:** Runtime y contenedor basados en `oven/bun:1-alpine`.
 -   🔒 **Soporte SSL:** Implementación de HTTPS para conexiones seguras en el puerto `8061`.
 
 ---
