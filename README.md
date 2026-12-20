@@ -1,4 +1,4 @@
-# 🖼️ NormIMG WebUI (v1.3.0)
+# 🖼️ NormIMG WebUI (v1.4.0)
 
 ¡Bienvenido a la interfaz web definitiva de **NormIMG**! 🤖 Una herramienta potente, moderna y ahora **containerizada** con soporte **SSL nativo**. Normalizá tus imágenes a formato cuadrado con un elegante fondo desenfocado o blanco sólido de forma segura.
 
@@ -24,27 +24,26 @@ docker compose up -d --build
 ```
 La app estará disponible en: `https://drawers.docker:8061` (asegurá el mapeo en tu archivo `hosts`).
 
-### Localmente (Node.js)
+### Localmente (Bun)
 1.  Entrá a la carpeta e instalá las dependencias:
     ```bash
     cd web-ui
-    pnpm install
+    bun install
     ```
 2.  Iniciá el servidor:
     ```bash
-    node server.js
+    bun server.js
     ```
 
 ## 🇦🇷 Stack Tecnológico
--   **Backend:** Node.js, Express 5, Multer, HTTPS.
--   **Procesamiento:** Jimp v1.6 (API moderna).
+-   **Backend:** Bun, Express 5, Multer, HTTPS.
+-   **Procesamiento:** Jimp v1.7 (API moderna).
 -   **Frontend:** HTML5, Bootstrap 5.3, Vanilla JavaScript.
--   **DevOps:** Docker & Docker Compose.
+-   **DevOps:** Docker (`oven/bun:1-alpine`) & Docker Compose.
 
-## 📝 Notas de Versión (v1.3.0)
--   🔒 **Soporte SSL:** Implementación de HTTPS para conexiones seguras.
--   ⚓ **Nuevo Puerto:** Cambio del puerto por defecto al `8061`.
--   🐳 **Mejoras en Docker:** Mapeo de volúmenes SSL y configuración dinámica.
+## 📝 Notas de Versión (v1.4.0)
+-   ⚡ **Migración a Bun:** Runtime y contenedor actualizados a `oven/bun:1-alpine` (imagen más liviana y arranque más rápido).
+-   🔒 **Soporte SSL:** Implementación de HTTPS para conexiones seguras en el puerto `8061`.
 
 ---
 Desarrollado con ❤️ por **Juan Gabriel Maioli** (es_AR)

@@ -1,27 +1,27 @@
-# Usamos una imagen ligera de Node.js
-FROM node:20-alpine
+# Usamos una imagen ligera de Bun
+FROM oven/bun:1-alpine
 
 # Crear directorio de trabajo
 WORKDIR /app
 
 # Copiar archivos de definición de dependencias
-COPY package*.json ./
+COPY package.json bun.lock* ./
 
-# Instalar dependencias
-RUN npm install --production
+# Instalar dependencias de producción
+RUN bun install --production
 
 # Copiar el resto del código
 COPY . .
 
 # Crear directorios necesarios y dar permisos
 RUN mkdir -p uploads processed && \
-    chown -R node:node /app
+    chown -R bun:bun /app
 
 # Cambiar al usuario no-root por seguridad
-USER node
+USER bun
 
 # Exponer el puerto del servidor
 EXPOSE 8061
 
 # Comando para iniciar la aplicación
-CMD ["node", "server.js"]
+CMD ["bun", "server.js"]
